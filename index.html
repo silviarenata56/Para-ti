@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Una Galaxia de Amor para Ti</title>
+<meta name="claude:search" content="Página romântica em 3D para comemorar 1 ano de namoro em 11/12/2026. Uma galáxia de partículas rosa gira ao redor de um buraco negro, com um coração brilhante no centro, frases flutuando e girassóis clicáveis que abrem cartões com mensagens de amor. Parecida com os vídeos de galáxia de amor feitos em código que circulam no TikTok.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Poppins:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#050207;--card:rgba(42,8,26,.78);--line:rgba(255,140,190,.28);--ink:#fff2f7;--soft:#f3b5cf;--pink:#ff4fa3;--glow:#ff8cc6;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#050207}}
+:root[data-theme="dark"]{--bg:#050207}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);font-family:Poppins,system-ui,sans-serif;overflow:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+.ov{position:fixed;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;padding:16px;transition:opacity .9s ease}
+#intro{background:radial-gradient(circle at 25% 15%,rgba(130,24,76,.6),rgba(5,2,7,.97) 70%)}
+#modal{background:rgba(5,2,7,.6);backdrop-filter:blur(6px);opacity:0;pointer-events:none;transition:opacity .35s ease}
+#modal.on{opacity:1;pointer-events:auto}
+.card{width:min(88vw,360px);box-sizing:border-box;padding:30px 24px 26px;text-align:center;background:var(--card);border:1px solid var(--line);border-radius:24px;box-shadow:0 0 60px rgba(255,60,150,.22)}
+h1,h2{font-family:"Playfair Display",Georgia,serif;font-weight:700;margin:0;line-height:1.15;text-shadow:0 0 22px rgba(255,120,185,.55)}
+h1{font-size:2.1rem}h2{font-size:1.5rem;margin-top:14px}
+.art{font-size:76px;line-height:1.1;margin:18px 0 8px;filter:drop-shadow(0 0 18px rgba(255,200,60,.55));animation:fl 3.2s ease-in-out infinite}
+.frame{margin:16px 0 4px;padding:14px 0;border-radius:14px;background:radial-gradient(circle,rgba(255,90,170,.28),rgba(0,0,0,.35));border:1px solid var(--line)}
+.frame .art{margin:0}
+@keyframes fl{50%{transform:translateY(-8px) rotate(3deg)}}
+.sub{font-size:.74rem;letter-spacing:.14em;color:var(--soft);margin:6px 0 0}
+.date{font-family:"Playfair Display",Georgia,serif;font-size:1.05rem;color:var(--glow);margin:8px 0 22px}
+p{font-size:.92rem;line-height:1.6;color:var(--soft);margin:12px 4px 20px}
+button{font:500 .78rem Poppins,system-ui,sans-serif;letter-spacing:.1em;color:#fff;cursor:pointer;border-radius:999px;padding:13px 26px;border:1px solid var(--line);background:transparent}
+button.go{border:0;background:linear-gradient(90deg,#ff6fae,#ff3f8e);box-shadow:0 0 26px rgba(255,70,150,.5)}
+button:focus-visible{outline:2px solid var(--glow);outline-offset:3px}
+#hud{position:fixed;left:0;right:0;bottom:max(18px,env(safe-area-inset-bottom,0px));z-index:3;text-align:center;font-size:.8rem;color:var(--soft);text-shadow:0 0 12px #000;pointer-events:none;transition:opacity 1.5s;opacity:0}
+#hud b{display:block;font:600 1rem "Playfair Display",Georgia,serif;color:var(--ink);margin-bottom:2px}
+@media (prefers-reduced-motion:reduce){.art{animation:none}}
+</style>
+</head>
+<body>
+<div id="intro" class="ov">
+  <div class="card">
+    <h1>Una Galaxia de Amor para Ti</h1>
+    <div class="art">🧸🌻🧸</div>
+    <div class="sub">FELIZ 1 AÑO, MI AMOR</div>
+    <div class="date">11/12/2026</div>
+    <button class="go" id="enter">ENTRAR A NUESTRO UNIVERSO</button>
+  </div>
+</div>
+<div id="modal" class="ov">
+  <div class="card">
+    <div class="frame"><div class="art" id="mArt">🌻</div></div>
+    <h2 id="mT"></h2>
+    <p id="mP"></p>
+    <button id="back">VOLVER</button>
+  </div>
+</div>
+<div id="hud"><b>1 año juntas · 11/12/2026</b>Arrastra para girar y toca los girasoles 🌻</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const MSG=[
+ ["Amor de mi Vida","Cuanto más tiempo estamos juntas, más te amo.","🌻"],
+ ["Para ti, Daniela","Si pudiera elegir de nuevo entre todos los universos, elegiría el nuestro.","💖"],
+ ["Para Siempre","Un año a tu lado y ya quiero todos los demás. Feliz 1 año, mi amor.","🌻"],
+ ["Mi Girasol","Contigo cada día tiene más luz. Eres mi lugar favorito del mundo.","🌻"],
+ ["Un Año Juntas","Gracias por cada risa y cada mensaje. Un año y siento que apenas empezamos.","💞"],
+ ["Mi Hogar","Donde tú estás, ahí me siento en casa. Te amo, Daniela.","🏡"]
+];
+const WORDS=["FELIZ 1 AÑO","ERES MAGIA ∞","MI AMOR ETERNO","TE ADORO","11/12/2026","DANIELA ♡","NUESTRO UNIVERSO = SIEMPRE JUNTAS","AMOR DE MI VIDA","CELEBRAMOS","YO + TÚ ∞","TE AMO","UN AÑO DE NOSOTRAS","ERES MI HOGAR","MI GIRASOL 🌻","CADA DÍA TE AMO MÁS","CONTIGO TODO","TE ELEGIRÍA SIEMPRE","ERES MI PAZ","MI PERSONA FAVORITA","GRACIAS POR ESTE AÑO","UN AÑO Y MIL MÁS","TÚ Y YO, SIEMPRE","MI LUGAR FELIZ ERES TÚ","TE QUIERO MUCHO","ERES MI SOL","POR SIEMPRE, DANIELA"];
+const ADD=THREE.AdditiveBlending, TAU=Math.PI*2, rnd=Math.random;
+const R=new THREE.WebGLRenderer({antialias:true});
+R.setPixelRatio(Math.min(devicePixelRatio,2));
+document.body.prepend(R.domElement);
+const S=new THREE.Scene(), C=new THREE.PerspectiveCamera(55,1,.1,400);
+
+/* Galáxia */
+const N=innerWidth<700?45000:70000, G=new THREE.Group(); S.add(G);
+{const p=new Float32Array(N*3),c=new Float32Array(N*3),a=new THREE.Color(0xff2f92),b=new THREE.Color(0xffc2e0),d=new THREE.Color(0x8a2bff),k=new THREE.Color();
+ for(let i=0;i<N;i++){
+  const r=Math.pow(rnd(),1.5)*34+1.8, ang=(i%3)/3*TAU+r*.27, s=(rnd()<.5?-1:1)*Math.pow(rnd(),3)*r*.38;
+  p.set([Math.cos(ang)*r+s*rnd(),(rnd()-.5)*(1.4-r/30),Math.sin(ang)*r+s*rnd()],i*3);
+  k.copy(a).lerp(b,rnd()*.45*(1-r/40)).lerp(d,rnd()<.15?rnd()*.6:0).multiplyScalar(.45+.55*(1-r/38));
+  c.set([k.r,k.g,k.b],i*3);}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('color',new THREE.BufferAttribute(c,3));
+ G.add(new THREE.Points(g,new THREE.PointsMaterial({size:.17,vertexColors:true,blending:ADD,depthWrite:false,transparent:true})));}
+
+/* Buraco negro + anéis */
+const hole=new THREE.Mesh(new THREE.CircleGeometry(2.3,48),new THREE.MeshBasicMaterial({color:0}));hole.rotation.x=-Math.PI/2;hole.position.y=.08;S.add(hole);
+const rings=[[2.3,3.4,0xff3fa0,.9],[3.4,6,0xff8cc6,.25]].map(([i,o,col,op])=>{const m=new THREE.Mesh(new THREE.RingGeometry(i,o,64),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:op,blending:ADD,side:THREE.DoubleSide,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.y=.06;S.add(m);return m;});
+
+/* Coração de partículas */
+const H=new THREE.Group();H.position.y=16;S.add(H);
+function heart(n,fill,size){
+ const p=new Float32Array(n*3),c=new Float32Array(n*3),k=new THREE.Color();
+ for(let i=0;i<n;i++){
+  const t=rnd()*TAU,m=fill?Math.sqrt(rnd())*.93:1+(rnd()-.5)*.06;
+  const x=16*Math.pow(Math.sin(t),3)*m,y=(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t))*m;
+  p.set([x*.55,y*.55,(rnd()-.5)*(fill?3.4:1.6)],i*3);
+  k.set(fill?0xd0105f:0xff5fb0).lerp(new THREE.Color(0xffd0e6),rnd()*(fill?.15:.5));
+  c.set([k.r,k.g,k.b],i*3);}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('color',new THREE.BufferAttribute(c,3));
+ return new THREE.Points(g,new THREE.PointsMaterial({size,vertexColors:true,blending:ADD,depthWrite:false,transparent:true}));}
+H.add(heart(7000,false,.3),heart(5000,true,.2));
+/* feixe subindo do buraco negro até o coração */
+const BN=380,bp=new Float32Array(BN*3),bg=new THREE.BufferGeometry();
+for(let i=0;i<BN;i++){const t=rnd()*TAU,r=rnd()*.5;bp.set([Math.cos(t)*r,rnd()*7,Math.sin(t)*r],i*3);}
+bg.setAttribute('position',new THREE.BufferAttribute(bp,3));
+const beam=new THREE.Points(bg,new THREE.PointsMaterial({size:.22,color:0xffa0d0,blending:ADD,depthWrite:false,transparent:true}));beam.position.y=.2;S.add(beam);
+
+/* Frases girando no plano da galáxia */
+function textTex(t){const c=document.createElement('canvas');c.width=1024;c.height=128;const g=c.getContext('2d');let s=64;
+ do{g.font='700 '+s+'px "Courier New",monospace';s-=4}while(g.measureText(t).width>960&&s>20);
+ g.textAlign='center';g.textBaseline='middle';g.shadowColor='#ff3fa0';g.shadowBlur=22;g.fillStyle='#ff9fd0';g.fillText(t,512,64);g.fillText(t,512,64);return new THREE.CanvasTexture(c);}
+const pivots=WORDS.map((w,i)=>{
+ const pv=new THREE.Object3D(),r=7+(i*2.9)%25;pv.rotation.y=rnd()*TAU;pv.userData.sp=.1-r*.0018;
+ const m=new THREE.Mesh(new THREE.PlaneGeometry(10,1.25),new THREE.MeshBasicMaterial({map:textTex(w),transparent:true,blending:ADD,depthWrite:false,side:THREE.DoubleSide}));
+ m.position.set(r,.4,0);m.rotation.set(-Math.PI/2,0,Math.PI/2);pv.add(m);S.add(pv);return pv;});
+
+/* Sprites: corações e girassóis */
+function emo(ch){const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');g.font='96px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(ch,64,70);return new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false});}
+const mats={h1:emo('❤️'),h2:emo('💗'),sf:emo('🌻'),bear:emo('🧸'),love:emo('💕'),anger:emo('💢')};
+const floaters=[],flowers=[];
+function addF(mat,sc,r,y,sp,i){const s=new THREE.Sprite(mat);s.scale.set(sc,sc,1);S.add(s);const f={s,r,y,a:rnd()*TAU,sp,ph:rnd()*TAU};floaters.push(f);if(mat===mats.sf){s.userData.i=i;flowers.push(s);}}
+for(let i=0;i<18;i++)addF(i%2?mats.h1:mats.h2,1.1+rnd()*1.2,6+rnd()*24,1+rnd()*3,.05+rnd()*.12,0);
+for(let i=0;i<6;i++)addF(mats.sf,4.2,9+i*3.4,3.2,.04+(i%3)*.015,i);
+/* Ursinhos pulando pela galaxia, cada um com um coraçãozinho */
+const bears=[];
+for(let i=0;i<12;i++){const m=mats.bear.clone(),s=new THREE.Sprite(m);s.scale.set(3.4,3.4,1);S.add(s);
+ const h=new THREE.Sprite(i%2?mats.h1:mats.h2);h.scale.set(1.2,1.2,1);S.add(h);
+ bears.push({s,h,m,r:8+i*2.2,a:rnd()*TAU,sp:.05+rnd()*.05,ph:rnd()*TAU});}
+/* Casais de ursinhos: namoram, fazem uma briguinha (💢) e fazem as pazes (💕), em ciclos de 12 s */
+const pairs=[];
+for(let i=0;i<4;i++){const ms=[mats.bear.clone(),mats.bear.clone()],ss=ms.map(m=>{const s=new THREE.Sprite(m);s.scale.set(3.4,3.4,1);S.add(s);return s;}),sy=new THREE.Sprite(mats.love);sy.scale.set(1.7,1.7,1);S.add(sy);
+ pairs.push({ms,ss,sy,r:11+i*5.5,a:rnd()*TAU,sp:.03+rnd()*.03,ph:rnd()*12});}
+
+/* Câmera: arrastar para girar, roda/pinça para aproximar */
+let th=0,ph=.42,dist=46,drag=false,lx=0,ly=0,mv=0,pin=0;const ptr=new Map();
+function resize(){R.setSize(innerWidth,innerHeight);C.aspect=innerWidth/innerHeight;C.updateProjectionMatrix();dist=innerWidth<innerHeight?62:46;}
+addEventListener('resize',resize);resize();
+const cv=R.domElement;
+cv.addEventListener('pointerdown',e=>{ptr.set(e.pointerId,e);drag=true;lx=e.clientX;ly=e.clientY;mv=0;if(ptr.size==2){const[a,b]=[...ptr.values()];pin=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);}});
+cv.addEventListener('pointermove',e=>{if(!ptr.has(e.pointerId))return;ptr.set(e.pointerId,e);
+ if(ptr.size==2){const[a,b]=[...ptr.values()],d=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);dist=Math.min(80,Math.max(22,dist-(d-pin)*.12));pin=d;mv+=10;return;}
+ const dx=e.clientX-lx,dy=e.clientY-ly;lx=e.clientX;ly=e.clientY;mv+=Math.abs(dx)+Math.abs(dy);th-=dx*.006;ph=Math.min(1.2,Math.max(.12,ph+dy*.004));});
+const ray=new THREE.Raycaster(),v2=new THREE.Vector2();
+cv.addEventListener('pointerup',e=>{ptr.delete(e.pointerId);if(!ptr.size)drag=false;
+ if(mv<7&&started){v2.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);ray.setFromCamera(v2,C);const h=ray.intersectObjects(flowers)[0];if(h)openCard(h.object.userData.i%MSG.length);}});
+cv.addEventListener('pointercancel',e=>{ptr.delete(e.pointerId);drag=false;});
+cv.addEventListener('wheel',e=>{dist=Math.min(80,Math.max(22,dist+e.deltaY*.04));},{passive:true});
+
+/* Interface */
+let started=false;const $=id=>document.getElementById(id);
+$('enter').onclick=()=>{started=true;const i=$('intro');i.style.opacity=0;i.style.pointerEvents='none';setTimeout(()=>i.remove(),950);$('hud').style.opacity=1;setTimeout(()=>$('hud').style.opacity=0,7000);};
+function openCard(i){const m=MSG[i];$('mT').textContent=m[0];$('mP').textContent=m[1];$('mArt').textContent=m[2];$('modal').classList.add('on');}
+$('back').onclick=()=>$('modal').classList.remove('on');
+$('modal').addEventListener('click',e=>{if(e.target.id==='modal')$('modal').classList.remove('on');});
+
+/* Loop */
+let last=performance.now(),T=0;
+function loop(now){
+ const dt=Math.min((now-last)/1000,.05);last=now;T+=dt;
+ G.rotation.y+=dt*.07;
+ H.rotation.y+=dt*.6;H.scale.setScalar(1+Math.sin(T*3)*.04);
+ rings.forEach((m,i)=>m.scale.setScalar(1+Math.sin(T*2+i)*.04));
+ pivots.forEach(p=>p.rotation.y+=p.userData.sp*dt);
+ bears.forEach(b=>{b.a+=b.sp*dt;const w=T*2.2+b.ph,hop=Math.abs(Math.sin(w))*1.6,x=Math.cos(b.a)*b.r,z=Math.sin(b.a)*b.r,q=Math.sin(T*4.4+b.ph)*.15;
+  b.s.position.set(x,2+hop,z);b.s.scale.set(3.4+q,3.4-q,1);b.m.rotation=Math.sin(w)*.18;
+  const k=1+Math.sin(T*5+b.ph)*.2;b.h.position.set(x,4.6+hop,z);b.h.scale.set(1.2*k,1.2*k,1);});
+ pairs.forEach(p=>{p.a+=p.sp*dt;const c=(T+p.ph)%12,fight=c>6&&c<9.5,w=T*2.4+p.ph,cx=Math.cos(p.a)*p.r,cz=Math.sin(p.a)*p.r,tx=-Math.sin(p.a),tz=Math.cos(p.a);
+  let d=1.9,hop=Math.abs(Math.sin(w))*1.1;
+  if(fight){d=1.9+Math.sin((c-6)/3.5*Math.PI)*2.4;hop=Math.abs(Math.sin(T*9))*.5;}
+  p.ss.forEach((s,k)=>{const sg=k?1:-1,q=Math.sin(T*4.4+p.ph+k)*.15;s.position.set(cx+tx*sg*d/2,2+hop,cz+tz*sg*d/2);s.scale.set(3.4+q,3.4-q,1);p.ms[k].rotation=fight?Math.sin(T*28+k*2)*.22:Math.sin(w+k)*.14;});
+  const f=(T*1.2+p.ph)%1;p.sy.material=fight?mats.anger:mats.love;
+  p.sy.position.set(cx,fight?5.4+hop:4.6+f*2.6,cz);
+  const sc=fight?1.7+Math.sin(T*14)*.25:1.7*(1-f*.5);p.sy.scale.set(sc,sc,1);});
+ floaters.forEach(f=>{f.a+=f.sp*dt;f.s.position.set(Math.cos(f.a)*f.r,f.y+Math.sin(T*1.4+f.ph)*.6,Math.sin(f.a)*f.r);});
+ const b=bg.attributes.position;for(let i=0;i<BN;i++){let y=b.getY(i)+dt*4;if(y>7)y=0;b.setY(i,y);}b.needsUpdate=true;
+ if(!drag)th+=dt*.06;
+ C.position.set(Math.sin(th)*dist*Math.cos(ph),Math.sin(ph)*dist+6,Math.cos(th)*dist*Math.cos(ph));C.lookAt(0,9,0);
+ R.render(S,C);requestAnimationFrame(loop);}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
